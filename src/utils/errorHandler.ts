@@ -5,7 +5,7 @@
  */
 
 import { pipeError } from "../modules/pipeLog.js";
-import { sendMail } from "../modules/sendMail.js";
+import { sendMailSafely } from "./sendMailSafely.js";
 
 /**
  * Forwards an error to the error webhook and email.
@@ -23,7 +23,7 @@ export const errorHandler = async(
       scope:   context,
       stack:   error.stack ?? "No stack trace available",
     });
-    await sendMail(
+    await sendMailSafely(
       `[ERROR] ${context}: ${error.message}`,
       JSON.stringify(error, null, 2),
     );
@@ -35,5 +35,5 @@ export const errorHandler = async(
     scope:   context,
     stack:   "No stack trace available (not an Error instance)",
   });
-  await sendMail(`[ERROR] ${context}`, JSON.stringify(error, null, 2));
+  await sendMailSafely(`[ERROR] ${context}`, JSON.stringify(error, null, 2));
 };
