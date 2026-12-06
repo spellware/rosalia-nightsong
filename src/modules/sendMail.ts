@@ -3,9 +3,11 @@
  * @license Naomi's Public License
  * @author Naomi Carrigan
  */
-import { createTransport } from "nodemailer";
-// eslint-disable-next-line @typescript-eslint/naming-convention -- This is a type import.
-import type SMTPTransport from "nodemailer/lib/smtp-transport/index.js";
+import {
+  createTransport,
+  type MailDefaults,
+  type SMTPTransportOptions,
+} from "nodemailer";
 
 /**
  * Sends an email.
@@ -13,7 +15,7 @@ import type SMTPTransport from "nodemailer/lib/smtp-transport/index.js";
  * @param body - The text content of the email.
  */
 export const sendMail = async(subject: string, body: string): Promise<void> => {
-  const options: SMTPTransport["options"] = {
+  const options: SMTPTransportOptions = {
     auth: {
       pass: process.env.EMAIL_PASSWORD ?? "",
       type: "login",
@@ -25,7 +27,7 @@ export const sendMail = async(subject: string, body: string): Promise<void> => {
     // UPDATED: false means "Connect then upgrade via STARTTLS"
     secure: false,
   };
-  const defaults: SMTPTransport["options"] = {
+  const defaults: MailDefaults = {
     from: "noreply@nhcarrigan.com",
     to:   "logs@nhcarrigan.com",
   };
