@@ -10,8 +10,8 @@ minimumReleaseAge: 14400
 trustPolicy: no-downgrade
 # Ignore trust policy for packages published more than 1 year ago (predates provenance signing)
 trustPolicyIgnoreAfter: 525960
-# Fail if there are missing or invalid peer dependencies
-strictPeerDependencies: true
+# Do not fail on peer dependency mismatches, as @nhcarrigan/eslint-config bundles plugins that still declare ESLint 8 and TypeScript below 5.8
+strictPeerDependencies: false
 # Prevent transitive dependencies from using exotic sources (git repos, direct tarball URLs)
 blockExoticSubdeps: true
 

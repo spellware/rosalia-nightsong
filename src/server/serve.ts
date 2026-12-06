@@ -12,12 +12,12 @@ import StripeApp from "stripe";
 import { applicationData } from "../config/applicationData.js";
 import { auth } from "../modules/auth.js";
 import { pipeError, pipeLog } from "../modules/pipeLog.js";
-import { sendMail } from "../modules/sendMail.js";
 import { validateWebhook } from "../modules/validateWebhook.js";
 import { errorSchema } from "../schemas/errorSchema.js";
 import { logSchema } from "../schemas/logSchema.js";
 import { uptimeSchema } from "../schemas/uptimeSchema.js";
 import { errorHandler } from "../utils/errorHandler.js";
+import { sendMailSafely } from "../utils/sendMailSafely.js";
 import type { Entitlement } from "../interfaces/entitlement.js";
 import type { Error } from "../interfaces/error.js";
 import type { Log } from "../interfaces/log.js";
@@ -45,7 +45,7 @@ const html = `<!DOCTYPE html>
     <section>
         <h2>Links</h2>
         <p>
-            <a href="https://git.spellware.dev/nhcarrigan/rosalia-nightsong">
+            <a href="https://github.com/spellware/rosalia-nightsong">
                 <i class="fa-solid fa-code"></i> Source Code
             </a>
         </p>
@@ -117,6 +117,7 @@ export const instantiateServer = async(): Promise<void> => {
             method: "POST",
           },
         );
+        await response.status(200).send({ success: true });
       } catch (error) {
         await errorHandler(error, "Metric Webhook");
         await response.status(500).send({ success: false });
@@ -150,13 +151,12 @@ export const instantiateServer = async(): Promise<void> => {
             return;
           }
           const { application, context, stack, message } = request.body;
-          await sendMail(
+          await sendMailSafely(
             `[ERROR]: ${context} - ${application}`,
             `${message}\n\n${stack}`,
           );
           await pipeError({
             appName: application,
-            level:   "error",
             message: message,
             scope:   context,
             stack:   stack,
@@ -180,7 +180,7 @@ export const instantiateServer = async(): Promise<void> => {
             return;
           }
           const { application, message } = request.body;
-          await sendMail(`[UPTIME]: ${application}`, message);
+          await sendMailSafely(`[UPTIME]: ${application}`, message);
           await pipeLog(application, message, "info");
           await response.status(200).send({ success: true });
         } catch (error) {
@@ -215,7 +215,7 @@ export const instantiateServer = async(): Promise<void> => {
               "An invalid webhook signature was received.",
               "error",
             );
-            void sendMail(
+            void sendMailSafely(
               `[ENTITLEMENT]: ${appInfo?.name ?? applicationId}`,
               "An invalid webhook signature was received.",
             );
@@ -228,7 +228,7 @@ export const instantiateServer = async(): Promise<void> => {
               "Received a ping from Discord.",
               "info",
             );
-            void sendMail(
+            void sendMailSafely(
               `[ENTITLEMENT]: ${appInfo?.name ?? applicationId}`,
               "Received a ping from Discord.",
             );
@@ -244,7 +244,7 @@ export const instantiateServer = async(): Promise<void> => {
             `Entitlement purchased!\n- **User ID**: ${userId}\n- **Guild ID**: ${guildId}\n- **Ends At**: ${endsAt}`,
             "info",
           );
-          await sendMail(
+          await sendMailSafely(
             `[ENTITLEMENT]: ${appInfo?.name ?? applicationId}`,
             `Entitlement purchased!\n- **User ID**: ${userId}\n- **Guild ID**: ${guildId}\n- **Ends At**: ${endsAt}`,
           );
@@ -305,7 +305,7 @@ export const instantiateServer = async(): Promise<void> => {
             }\n- **TOTAL**: ${String(checkoutSessionCompleted.amount_total)}`,
             "info",
           );
-          await sendMail(
+          await sendMailSafely(
             `[STRIPE]: Checkout Session Completed`,
             `A checkout session has been completed.\n - **ITEMS**: ${
               checkoutSessionCompleted.line_items?.data.
@@ -332,7 +332,7 @@ export const instantiateServer = async(): Promise<void> => {
               join(", ")}\n- **TOTAL**: ${String(invoicePaid.amount_paid)}`,
             "info",
           );
-          await sendMail(
+          await sendMailSafely(
             `[STRIPE]: Invoice Paid`,
             `An invoice has been paid.\n - **ITEMS**: ${invoicePaid.lines.data.
               map((datum) => {
@@ -352,7 +352,7 @@ export const instantiateServer = async(): Promise<void> => {
             )}`,
             "info",
           );
-          await sendMail(
+          await sendMailSafely(
             `[STRIPE]: Payment Intent Succeeded`,
             `A payment intent has succeeded.\n- **AMOUNT**: ${String(
               paymentIntentSucceeded.amount,
@@ -366,7 +366,7 @@ export const instantiateServer = async(): Promise<void> => {
             `A subscription has been completed.\n- **ID**: ${subscriptionScheduleCompleted.id}`,
             "info",
           );
-          await sendMail(
+          await sendMailSafely(
             `[STRIPE]: Subscription Completed`,
             `A subscription has been completed.\n- **ID**: ${subscriptionScheduleCompleted.id}`,
           );
@@ -382,7 +382,7 @@ export const instantiateServer = async(): Promise<void> => {
       if (error) {
         const { message, stack } = error;
         const context = "Server Startup";
-        void sendMail(
+        void sendMailSafely(
           `[ERROR]: ${context} - ${application}`,
           `${message}\n\n${String(stack)}`,
         );
@@ -391,7 +391,7 @@ export const instantiateServer = async(): Promise<void> => {
       }
       const level = "debug";
       const message = `Server listening on port 5003.`;
-      void sendMail(`[${level}]: ${application}`, message);
+      void sendMailSafely(`[${level}]: ${application}`, message);
       void pipeLog(application, message, level);
     });
   } catch (error) {
@@ -399,7 +399,7 @@ export const instantiateServer = async(): Promise<void> => {
     const context = "Server Startup";
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Totally being lazy.
     const { message, stack } = error as Error;
-    void sendMail(
+    void sendMailSafely(
       `[ERROR]: ${context} - ${application}`,
       `${message}\n\n${stack}`,
     );

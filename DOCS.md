@@ -50,7 +50,7 @@ Rosalia Nightsong is built using:
 - **Runtime**: Node.js with TypeScript
 - **Web Framework**: Fastify for high-performance HTTP handling
 - **Email**: Nodemailer with SMTP transport
-- **Discord Integration**: Discord API v10 for channel messaging
+- **Discord Integration**: Discord webhooks, using Components V2 for message layout
 - **Payment Processing**: Stripe SDK for webhook handling
 - **Webhook Verification**: discord-verify for Ed25519 signature validation
 
@@ -59,14 +59,13 @@ Rosalia Nightsong is built using:
 The application requires the following environment variables:
 
 ```env
-MATRIX_ACCESS_TOKEN="matrix_access_token"
-MATRIX_ROOM_ID="matrix_room_id"
 API_AUTH="api_authentication_token"
 EMAIL_PASSWORD="smtp_password"
-DISCORD_WEBHOOK_URL="discord_webhook_url"
+LOG_WEBHOOK_URL="discord_webhook_url_for_logs"
+ERROR_WEBHOOK_URL="discord_webhook_url_for_errors"
+TELEMETRY_TOKEN="telemetry_basic_auth_token"
 STRIPE_SECRET_KEY="stripe_secret_key"
 STRIPE_WEBHOOK_SECRET="stripe_webhook_secret"
-DISCORD_TOKEN="discord_bot_token"
 ```
 
 ### Installation and Setup
@@ -75,7 +74,7 @@ DISCORD_TOKEN="discord_bot_token"
    - Node.js 18+ with pnpm package manager
    - TypeScript compiler
    - Access to SMTP server for email notifications
-   - Discord bot token and channel access
+   - Two Discord webhooks, one for logs and one for errors
    - Stripe account with webhook configuration (if using payment features)
 
 2. **Installation**
@@ -129,7 +128,7 @@ The application uses JSON schema validation for incoming requests:
 ### Notification Formats
 
 **Email Notifications**: Plain text format sent to configured SMTP recipient
-**Discord Notifications**: Rich embed format with structured components and markdown support
+**Discord Notifications**: Components V2 containers with markdown support. Logs are sent to the log webhook, and errors (including any log with the `error` level) are sent to the error webhook.
 
 ### Security Features
 
