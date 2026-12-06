@@ -45,7 +45,7 @@ const html = `<!DOCTYPE html>
     <section>
         <h2>Links</h2>
         <p>
-            <a href="https://git.spellware.dev/nhcarrigan/rosalia-nightsong">
+            <a href="https://github.com/spellware/rosalia-nightsong">
                 <i class="fa-solid fa-code"></i> Source Code
             </a>
         </p>

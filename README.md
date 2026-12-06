@@ -1,6 +1,6 @@
 # Rosalia Nightsong
 
-This is a basic webserver and Matrix bot that allows us to pipe application logs and errors to our Matrix server.
+This is a basic webserver that allows us to pipe application logs and errors to our Discord server and inbox.
 
 ## Live Version
 
@@ -26,4 +26,4 @@ Copyright held by Naomi Carrigan.
 
 ## Contact
 
-We may be contacted through our [Chat Server](http://chat.spellware.dev) or via email at `contact@nhcarrigan.com`. -->
+We may be contacted through our [Chat Server](http://chat.spellware.dev) or via email at `contact@nhcarrigan.com`.

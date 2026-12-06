@@ -59,8 +59,6 @@ Rosalia Nightsong is built using:
 The application requires the following environment variables:
 
 ```env
-MATRIX_ACCESS_TOKEN="matrix_access_token"
-MATRIX_ROOM_ID="matrix_room_id"
 API_AUTH="api_authentication_token"
 EMAIL_PASSWORD="smtp_password"
 LOG_WEBHOOK_URL="discord_webhook_url_for_logs"
