@@ -156,7 +156,6 @@ export const instantiateServer = async(): Promise<void> => {
           );
           await pipeError({
             appName: application,
-            level:   "error",
             message: message,
             scope:   context,
             stack:   stack,
